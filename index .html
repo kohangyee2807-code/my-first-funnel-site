@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自動化名單收集系統 - 示範原型</title>
+    <style>
+        /* 全域基礎樣式，採用 SDS 類似的高質感黑金/深色風格 */
+        body { font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif; background-color: #121212; color: #e0e0e0; margin: 0; padding: 0; line-height: 1.6; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #333; }
+        .logo { font-size: 24px; font-weight: bold; color: #ffb703; }
+        .social-btns a { text-decoration: none; color: #fff; padding: 8px 16px; margin-left: 10px; border-radius: 20px; font-size: 14px; transition: 0.3s; }
+        .btn-ig { background-color: #e1306c; }
+        .btn-yt { background-color: #ff0000; }
+        
+        /* 頁面切換控制 */
+        .page { display: none; padding: 40px 0; }
+        .page.active { display: block; }
+
+        /* 第一站：封面頁樣式 */
+        .hero { display: flex; gap: 40px; align-items: center; flex-wrap: wrap; margin-bottom: 50px; }
+        .hero-text { flex: 1; min-width: 300px; }
+        .hero-text h1 { font-size: 36px; color: #fff; margin-bottom: 20px; }
+        .hero-image { flex: 1; min-width: 300px; text-align: center; }
+        /* 這裡的圖片網址你可以隨時更換 */
+        .hero-image img { max-width: 100%; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        
+        /* 表單樣式 */
+        .lead-form { background: #1e1e1e; padding: 30px; border-radius: 10px; border: 1px solid #333; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; color: #aaa; }
+        .form-group input { width: 100%; padding: 12px; border-radius: 5px; border: 1px solid #444; background: #2a2a2a; color: #fff; box-sizing: border-box; }
+        .submit-btn { width: 100%; background: linear-gradient(45deg, #ffb703, #fb8500); color: #000; border: none; padding: 15px; font-size: 18px; font-weight: bold; border-radius: 5px; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(255, 183, 3, 0.4); }
+
+        /* 多部 YouTube 影片區 */
+        .video-section { margin-top: 60px; }
+        .video-section h2 { text-align: center; margin-bottom: 30px; color: #fff; }
+        .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+        .video-card { background: #1e1e1e; border-radius: 8px; overflow: hidden; border: 1px solid #333; }
+        .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        .video-info { padding: 15px; font-size: 14px; color: #aaa; }
+
+        /* 第二站：影片解鎖頁樣式 */
+        .vsl-container { text-align: center; max-width: 800px; margin: 0 auto; }
+        .countdown-btn { background: #444; color: #888; border: none; padding: 18px 30px; font-size: 18px; font-weight: bold; border-radius: 5px; cursor: not-allowed; transition: 0.3s; margin-top: 30px; width: 100%; box-sizing: border-box; }
+        .countdown-btn.unlocked { background: linear-gradient(45deg, #2ec4b6, #0cb0a3); color: #fff; cursor: pointer; }
+        
+        /* 第三站與第四站純文字提示 */
+        .info-box { background: #1e1e1e; padding: 40px; border-radius: 10px; text-align: center; border: 1px solid #333; }
+        .buy-btn { background: linear-gradient(45deg, #e63946, #d62828); color: white; text-decoration: none; padding: 15px 40px; font-size: 20px; font-weight: bold; border-radius: 5px; display: inline-block; margin-top: 20px; transition: 0.3s; }
+        .buy-btn:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 頁首：導覽與社群連結 -->
+        <header>
+            <div class="logo">🚀 知識變現漏斗</div>
+            <div class="social-btns">
+                <!-- 這裡可以隨時更換成你的 IG 和 YT 連結 -->
+                <a href="https://www.instagram.com/milayuenyuen" target="_blank" class="btn-ig">追蹤 Instagram</a>
+                <a href="https://www.youtube.com/@MilaYuen" target="_blank" class="btn-yt">訂閱 YouTube</a>
+            </div>
+        </header>
+
+        <!-- ==========================================
+             第一站：封面網站 (Landing Page)
+             ========================================== -->
+        <div id="page1" class="page active">
+            <div class="hero">
+                <div class="hero-text">
+                    <h1>限時免費！<br>解鎖高階投資與自動化獲利攻略</h1>
+                    <p>參考經典 SDS 框架設計，這是一個高轉化率的名單收集頁。請在下方輸入您的聯絡資訊，系統將引導您前往下一頁領取專屬教學影片。</p>
+                    
+                    <!-- 收集電郵與電話的表單 -->
+                    <form class="lead-form" onsubmit="submitLead(event)">
+                        <div class="form-group">
+                            <label>真實姓名</label>
+                            <input type="text" placeholder="例如：王小明" required>
+                        </div>
+                        <div class="form-group">
+                            <label>電子郵件 (用於自動發送攻略)</label>
+                            <input type="email" placeholder="name@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>聯絡電話 (可隨時聯繫)</label>
+                            <input type="tel" placeholder="0912-345678" required>
+                        </div>
+                        <button type="submit" class="submit-btn">按此領取限時免費攻略 ➔</button>
+                    </form>
+                </div>
+                <div class="hero-image">
+                    <!-- 這裡的圖片網址你可以隨時更換為你的主圖 -->
+                    <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=500&auto=format&fit=crop&q=60" alt="主視覺圖">
+                </div>
+            </div>
+
+            <!-- 展示多部 YouTube 影片區 -->
+            <div class="video-section">
+                <h2>🎬 看看我們的學員見證與免費精華</h2>
+                <div class="video-grid">
+                    <!-- 影片 1 (你可以把斜線後的 ID 更換成你的 YouTube 影片 ID) -->
+                    <div class="video-card">
+                        <div class="video-wrapper">
+                            <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe>
+                        </div>
+                        <div class="video-info">
+                            <h3>精華教學 01：如何踏出第一步</h3>
+                        </div>
+                    </div>
+                    <!-- 影片 2 -->
+                    <div class="video-card">
+                        <div class="video-wrapper">
+                            <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe>
+                        </div>
+                        <div class="video-info">
+                            <h3>學員見證 02：30 天內改造成果</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             第二站：影片解鎖頁 (VSL Page)
+             ========================================== -->
+        <div id="page2" class="page">
+            <div class="vsl-container">
+                <h2>⚠️ 請先完整觀看下方影片以解鎖攻略</h2>
+                <p>為了確保你理解攻略的核心邏輯，請勿關閉網頁。觀看完成後按鈕將自動啟用。</p>
+                
+                <!-- 核心 VSL 影片 -->
+                <div class="video-card" style="max-width: 700px; margin: 0 auto;">
+                    <div class="video-wrapper">
+                        <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe>
+                    </div>
+                </div>
+
+                <!-- 倒計時鎖定按鈕 (示範設定為 15 秒，你可以自己修改程式碼調整時間) -->
+                <button id="unlockBtn" class="countdown-btn" disabled>
+                    還有 0 小時 0 分鐘 15 秒才可領取此攻略
+                </button>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             第三站：攻略交付頁 (Thank You Page)
+             ========================================== -->
+        <div id="page3" class="page">
+            <div class="info-box">
+                <h2 style="color: #2ec4b6;">🎉 恭喜！攻略已自動發送到您的電子信箱！</h2>
+                <p>請檢查您的收件匣（若沒看到，請檢查垃圾信件匣）。</p>
+                <hr style="border: 0; border-top: 1px solid #333; margin: 30px 0;">
+                <h3>🔥 限時特惠：你想跳過摸索，直接複製我的成功系統嗎？</h3>
+                <p>原價 $9,900 的線上實戰課程，現在只要在 15 分鐘內加入，即可享受 2 折新手優惠！</p>
+                
+                <!-- 引向第四站付費網站的按鈕 -->
+                <a href="#" class="buy-btn" onclick="goToPage(4); return false;">立刻以限時優惠價購買該課程 ➔</a>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             第四站：付費落地頁 (Sales Page)
+             ========================================== -->
+        <div id="page4" class="page">
+            <div class="info-box" style="border-color: #e63946;">
+                <h2 style="color: #e63946;">💳 您正在進入第四站：安全結帳頁面</h2>
+                <p>這裡是你的付費落地頁。在真實環境中，這裡會連接 Stripe, PayPal 或綠界金流。</p>
+                <div style="background: #2a2a2a; padding: 20px; border-radius: 5px; margin: 20px 0; text-align: left;">
+                    <h4>🛒 訂單明細：</h4>
+                    <ul>
+                        <li>全自動網絡行銷大師班 (線上課程) - NT$ 1,980</li>
+                        <li>附贈：一對一諮詢 30 分鐘 (贈品)</li>
+                    </ul>
+                </div>
+                <button class="submit-btn" style="background: #e63946; color: #fff;" onclick="alert('恭喜成交！自動化漏斗演示結束。')">模擬信用卡刷卡付款</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==========================================
+         幕後控制 JavaScript (漏斗跳轉邏輯)
+         ========================================== -->
+    <script>
+        // 頁面切換控制函式
+        function goToPage(pageNumber) {
+            // 隱藏所有頁面
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            // 顯示目標頁面
+            document.getElementById('page' + pageNumber).classList.add('active');
+            window.scrollTo(0, 0);
+
+            // 如果進入了第二頁，啟動倒計時計時器
+            if (pageNumber === 2) {
+                startCountdown(15); // 這裡設定 15 秒作為示範。若要改為 10 分鐘，可改為 600
+            }
+        }
+
+        // 第一頁表單提交：收集名單並引導至第二頁
+        function submitLead(event) {
+            event.preventDefault(); // 阻止網頁刷新
+            // 在真實環境中，這裡會用 API 把電郵和電話寫入後台資料庫
+            alert('【幕後自動化】: 成功收集到名單！資料已寫入後台。正在跳轉至第二站...');
+            goToPage(2);
+        }
+
+        // 第二頁倒計時鎖定功能
+        function startCountdown(totalSeconds) {
+            const btn = document.getElementById('unlockBtn');
+            
+            const interval = setInterval(() => {
+                totalSeconds--;
+                
+                // 計算時、分、秒
+                const hrs = Math.floor(totalSeconds / 3600);
+                const mins = Math.floor((totalSeconds % 3600) / 60);
+                const secs = totalSeconds % 60;
+
+                if (totalSeconds > 0) {
+                    btn.innerText = `還有 ${hrs} 小時 ${mins} 分鐘 ${secs} 秒才可領取此攻略`;
+                } else {
+                    clearInterval(interval);
+                    // 觀看時間到，解鎖按鈕
+                    btn.innerText = "點此立刻領取限時免費攻略 ➔";
+                    btn.disabled = false;
+                    btn.classList.add('unlocked');
+                    // 綁定點擊事件，前往第三頁
+                    btn.onclick = () => {
+                        alert('【幕後自動化】: 偵測到進入第三站，後台系統正在自動發送攻略 Email...');
+                        goToPage(3);
+                    };
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
